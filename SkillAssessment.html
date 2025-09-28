@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Soft Skills Self-Assessment</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary': '#4f46e5', // Indigo 600
+                    'secondary': '#10b981', // Emerald 500
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                },
+            }
+        }
+    }
+</script>
+<style>
+    /* Custom style for the quiz background and card shadow */
+    body {
+        font-family: 'Inter', sans-serif;
+
+        /* 1. Base Gradient Background (More colorful and energetic) */
+        background: linear-gradient(135deg, #a7f3d0 0%, #d8b4fe 50%, #6366f1 100%);
+
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+
+        /* 2. Apply the Stationery Pattern on top of the gradient */
+        background-image:
+            /* Subtle pattern layer */
+            url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.2'%3E%3Cpath d='M8 40a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm12-32a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM0 8a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm32 32a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'/%3E%3C!-- Pencil (rotated) --%3E%3Cpath d='M35 5L30 0l-1 1l5 5zM32 8L27 3l-1 1l5 5zM38 12L33 7l-1 1l5 5z'/%3E%3C!-- Ruler (rectangle) --%3E%3Crect x='15' y='18' width='10' height='2' transform='rotate(45, 20, 19)'/%3E%3C!-- Compass (small circle) --%3E%3Ccircle cx='5' cy='35' r='1.5'/%3E%3Ccircle cx='35' cy='5' r='1.5'/%3E%3C/g%3E%3C/svg%3E"),
+            /* Original gradient */
+            linear-gradient(135deg, #a7f3d0 0%, #d8b4fe 50%, #6366f1 100%);
+
+        background-repeat: repeat, no-repeat;
+        background-attachment: fixed, fixed;
+        background-size: auto, 100% 100%;
+
+    }
+    .quiz-container {
+        /* Ensure the container is clearly visible against the new background */
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    .choice {
+        user-select: none;
+        transition: all 0.2s;
+    }
+
+    /* Styles for AI Feedback Markdown (maintained for good presentation) */
+    #feedback-content h2 {
+        font-size: 1.75rem; /* text-2xl */
+        font-weight: 700; /* font-bold */
+        color: #10b981; /* secondary color */
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        border-bottom: 2px solid #e5e7eb; /* light gray border */
+        padding-bottom: 0.25rem;
+    }
+    #feedback-content p {
+        margin-bottom: 1rem;
+        line-height: 1.6;
+    }
+    #feedback-content ul {
+        list-style-type: disc;
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    #feedback-content li {
+        margin-bottom: 0.5rem;
+        color: #4f46e5; /* primary color */
+    }
+    #feedback-content a {
+        color: #4f46e5; /* primary color */
+        text-decoration: underline;
+        font-weight: 500;
+    }
+</style>
+</head>
+<body class="flex flex-col items-center justify-center">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.0.17/marked.min.js"></script>
+<h1 class="text-4xl font-extrabold text-white my-8 drop-shadow-lg">Soft Skills Self-Assessment</h1>
+
+<div class="quiz-container bg-white p-6 md:p-10 rounded-xl shadow-4xl w-full max-w-lg transition-all duration-300" id="quiz-container">
+    <div class="mb-6">
+        <p id="current-skill" class="text-sm font-semibold text-primary uppercase"></p>
+        <div class="question text-xl font-medium text-gray-700 mt-2" id="question-text"></div>
+    </div>
+
+    <div class="choices flex flex-col space-y-3" id="choices-container">
+        </div>
+
+    <button id="next-btn" class="w-full mt-6 py-3 px-4 text-white font-semibold rounded-lg bg-primary hover:bg-indigo-700 transition-colors duration-200 shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 disabled:opacity-50" style="display:none;">
+        Next Question
+    </button>
+</div>
+
+<div id="results" class="hidden mt-8 w-full max-w-4xl bg-white p-8 rounded-xl shadow-2xl">
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">Your Personalized Feedback</h2>
+    <div id="loading-indicator" class="text-center text-gray-500 my-8 hidden">
+        <svg class="animate-spin h-8 w-8 text-secondary mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <p class="mt-3">Analyzing your soft skills with Gemini AI...</p>
+    </div>
+    <div id="feedback-content" class="text-gray-700 leading-relaxed text-lg">
+        </div>
+
+    <div class="flex space-x-4 mt-8">
+        <button onclick="window.location.reload()" class="py-2 px-5 text-sm font-semibold rounded-lg bg-secondary text-white hover:bg-emerald-600 transition-colors duration-200">
+            Start Over
+        </button>
+        <a href="/" class="py-2 px-5 text-sm font-semibold rounded-lg bg-primary text-white hover:bg-indigo-700 transition-colors duration-200 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+            </svg>
+            Go to Home
+        </a>
+    </div>
+    </div>
+
+<script>
+// --- Quiz Data: NOW WITH 10 QUESTIONS ---
+const questions = [
+  {
+    skill: 'Communication',
+    question: 'When receiving complex feedback, you are most likely to:',
+    options: [
+      'Actively listen, take notes, and ask clarifying "how" and "why" questions to ensure full understanding.',
+      'Interrupt politely to immediately defend your initial approach and explain your reasoning.',
+      'Nod along and say "I understand," but primarily focus on what you’ll say next.',
+    ],
+  },
+  {
+    skill: 'Time Management',
+    question: 'Faced with multiple deadlines, you decide to organize your work by:',
+    options: [
+      'Creating a prioritized list (A, B, C) based on urgency AND importance, and focusing on one task at a time.',
+      'Working on whichever task feels easiest or most enjoyable first to build momentum.',
+      'Constantly switching between tasks, aiming to make a little progress on everything simultaneously.',
+    ],
+  },
+  {
+    skill: 'Adaptability',
+    question: 'A crucial tool or process you rely on is suddenly removed. You respond by:',
+    options: [
+      'Immediately researching and testing a viable alternative, treating the change as a learning opportunity.',
+      'Spending the majority of your time complaining to colleagues and searching for ways to use the old tool.',
+      'Stopping work on that project entirely, waiting for someone else to propose a new method.',
+    ],
+  },
+  {
+    skill: 'Problem-Solving',
+    question: 'When facing an unexpected roadblock, your go-to strategy is to:',
+    options: [
+      'Define the root cause, brainstorm at least three different solutions, and logically evaluate the pros and cons of each.',
+      'Stick with the first solution that comes to mind and force it to work, regardless of its efficiency.',
+      'Hand it off to a superior or colleague immediately, as solving difficult problems is not your job.',
+    ],
+  },
+  {
+    skill: 'Collaboration',
+    question: 'During a team conflict over strategy, you are most comfortable:',
+    options: [
+      'Facilitating a structured discussion, ensuring everyone is heard, and synthesizing a compromise solution.',
+      'Siding with the majority quickly, even if you disagree, to maintain harmony and speed up the process.',
+      'Withdrawing from the discussion and letting the dominant voices settle the matter without your input.',
+    ],
+  },
+  {
+    skill: 'Emotional Intelligence',
+    question: 'A colleague seems upset and withdrawn. You choose to:',
+    options: [
+      'Discreetly pull them aside and ask, "I noticed you seem down. Is everything okay?" to show genuine concern.',
+      'Avoid mentioning it, assuming it is a private matter and not your business.',
+      'Loudly ask them what is wrong in the middle of a team meeting to encourage them to open up.',
+    ],
+  },
+  {
+    skill: 'Initiative',
+    question: 'You notice an inefficiency in a regular process. Your first action is to:',
+    options: [
+      'Document the current process, propose a detailed, improved solution, and volunteer to lead the change.',
+      'Wait until the annual review to mention it, hoping someone else fixes it first.',
+      'Complain about the inefficiency to colleagues but take no personal action to fix it.',
+    ],
+  },
+  {
+    skill: 'Attention to Detail',
+    question: 'Before submitting a final project, you would:',
+    options: [
+      'Perform a final, structured check, reviewing the work against the original requirements and fixing minor errors.',
+      'Rely on your initial work being "good enough" and submit it without a final review.',
+      'Only check the formatting and ignore the content accuracy to save time.',
+    ],
+  },
+  {
+    skill: 'Conflict Resolution',
+    question: 'If you are involved in a disagreement with a peer, you prioritize:',
+    options: [
+      'Finding the underlying mutual interests and working toward a solution that respects both parties’ needs (Win-Win).',
+      'Standing your ground firmly until the other person concedes, even if it harms your relationship (Win-Lose).',
+      'Immediately apologizing and giving in to end the conflict quickly, regardless of the merit of your position (Lose-Win).',
+    ],
+  },
+  {
+    skill: 'Leadership',
+    question: 'When leading a small group project, your management style is primarily:',
+    options: [
+      'Delegating tasks based on individual strengths and providing support and clear expectations throughout the process.',
+      'Doing most of the work yourself to ensure it meets your high standards.',
+      'Letting the team figure out the schedule and tasks on their own without clear direction.',
+    ],
+  }
+];
+
+// --- Global State ---
+let currentQuestionIndex = 0;
+const responses = {};
+
+// --- DOM Elements ---
+const currentSkillEl = document.getElementById('current-skill');
+const questionTextEl = document.getElementById('question-text');
+const choicesContainerEl = document.getElementById('choices-container');
+const nextBtnEl = document.getElementById('next-btn');
+const quizContainerEl = document.getElementById('quiz-container');
+const resultsDivEl = document.getElementById('results');
+const loadingIndicatorEl = document.getElementById('loading-indicator');
+const feedbackContentEl = document.getElementById('feedback-content');
+
+
+// --- Functions ---
+
+function loadQuestion() {
+  const q = questions[currentQuestionIndex];
+
+  currentSkillEl.innerText = `Skill: ${q.skill}`;
+  questionTextEl.innerText = `${q.question}`;
+  choicesContainerEl.innerHTML = '';
+
+  q.options.forEach((option, index) => {
+    const div = document.createElement('div');
+
+    // Check if this option was previously selected
+    const isSelected = responses[q.skill] === option;
+
+    div.className = `choice bg-gray-50 p-4 rounded-lg shadow-sm hover:bg-indigo-100 transition-all duration-150 cursor-pointer ${isSelected ? 'border-2 border-primary bg-indigo-50' : ''}`;
+    div.innerText = option;
+
+    div.onclick = () => {
+      // Deselect all and select the current one
+      document.querySelectorAll('.choice').forEach(c => {
+          c.classList.remove('border-2', 'border-primary', 'bg-indigo-50');
+      });
+      div.classList.add('border-2', 'border-primary', 'bg-indigo-50');
+
+      // Update state
+      responses[q.skill] = option;
+      nextBtnEl.style.display = 'block';
+    };
+    choicesContainerEl.appendChild(div);
+  });
+
+  // Hide next button if no choice is made yet
+  nextBtnEl.style.display = responses[q.skill] ? 'block' : 'none';
+}
+
+nextBtnEl.onclick = () => {
+  if (responses[questions[currentQuestionIndex].skill]) {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+      loadQuestion();
+    } else {
+      showResults();
+    }
+  }
+};
+
+async function showResults() {
+  quizContainerEl.classList.add('hidden');
+  resultsDivEl.classList.remove('hidden');
+  loadingIndicatorEl.classList.remove('hidden');
+  feedbackContentEl.innerHTML = '';
+
+  // The client-side code will now call the Flask endpoint '/analyze'
+  const apiUrl = '/analyze';
+
+  try {
+      const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ responses: responses }) // Send the user responses
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+          loadingIndicatorEl.classList.add('hidden');
+          // Use marked.js to convert the markdown text to styled HTML
+          feedbackContentEl.innerHTML = marked.parse(result.tips);
+      } else {
+          throw new Error(result.tips || 'Server returned an error.');
+      }
+
+  } catch (error) {
+      console.error("AI Analysis Error:", error);
+      loadingIndicatorEl.classList.add('hidden');
+      feedbackContentEl.innerHTML = `<p class="text-red-500">I apologize, the AI coach is currently unavailable: ${error.message}.</p>`;
+  }
+}
+
+// Initialize first question
+window.onload = loadQuestion;
+</script>
+
+</body>
+</html>

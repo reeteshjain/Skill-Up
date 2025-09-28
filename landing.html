@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillUp: Soft Skills Assessment</title>
+<!-- Load Tailwind CSS for modern styling and responsiveness -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary': '#4f46e5', // Indigo 600
+                    'secondary': '#10b981', // Emerald 500
+                    'accent': '#f97316', // Orange 500
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                },
+            }
+        }
+    }
+</script>
+<style>
+    /* --- UPDATED CSS: Gradient Background with Pattern Overlay --- */
+    body {
+        font-family: 'Inter', sans-serif;
+
+        /* 1. Base Gradient Background (More colorful and energetic) */
+        background: linear-gradient(135deg, #a7f3d0 0%, #d8b4fe 50%, #6366f1 100%);
+
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+
+        /* 2. Apply the Stationery Pattern on top of the gradient */
+        background-image:
+            /* Subtle pattern layer */
+            url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.2'%3E%3Cpath d='M8 40a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm12-32a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM0 8a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm32 32a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'/%3E%3C!-- Pencil (rotated) --%3E%3Cpath d='M35 5L30 0l-1 1l5 5zM32 8L27 3l-1 1l5 5zM38 12L33 7l-1 1l5 5z'/%3E%3C!-- Ruler (rectangle) --%3E%3Crect x='15' y='18' width='10' height='2' transform='rotate(45, 20, 19)'/%3E%3C!-- Compass (small circle) --%3E%3Ccircle cx='5' cy='35' r='1.5'/%3E%3Ccircle cx='35' cy='5' r='1.5'/%3E%3C/g%3E%3C/svg%3E"),
+            /* Original gradient */
+            linear-gradient(135deg, #a7f3d0 0%, #d8b4fe 50%, #6366f1 100%);
+
+        background-repeat: repeat, no-repeat;
+        background-attachment: fixed, fixed;
+        background-size: auto, 100% 100%;
+    }
+
+    /* General Card Animations */
+    .card {
+        animation: fadeIn 1s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+    .quote-tag {
+        animation: bounceIn 0.8s ease-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* We give the card a subtle background to stand out from the pattern */
+    .card {
+        /* Ensure the card is semi-transparent white over the colorful background */
+        background-color: rgba(255, 255, 255, 0.95);
+        z-index: 10;
+    }
+</style>
+</head>
+<body class="selection:bg-yellow-200">
+
+<div class="card p-8 md:p-12 rounded-3xl shadow-2xl border border-gray-200 w-full max-w-6xl text-center">
+
+    <!-- Title and Logo -->
+    <div class="mb-8">
+        <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 leading-tight">
+            Skill<span class="text-primary">Up</span> Navigator
+        </h1>
+        <p class="text-xl text-gray-600 mt-2">Your Personal Soft Skills Launchpad</p>
+    </div>
+
+    <!-- Tags/Quotes Section -->
+    <div class="flex flex-wrap justify-center gap-3 mb-10">
+        <span class="quote-tag bg-secondary text-white text-sm font-semibold px-4 py-1 rounded-full shadow-lg transform hover:scale-105 transition duration-300">
+            #CommunicateClearly
+        </span>
+        <span class="quote-tag bg-accent text-white text-sm font-semibold px-4 py-1 rounded-full shadow-lg transform hover:scale-105 transition duration-300" style="animation-delay: 0.2s;">
+            #AdaptAndConquer
+        </span>
+        <span class="quote-tag bg-primary text-white text-sm font-semibold px-4 py-1 rounded-full shadow-lg transform hover:scale-105 transition duration-300" style="animation-delay: 0.4s;">
+            #FutureReady
+        </span>
+    </div>
+
+    <!-- NEW INTRODUCTORY CONTENT -->
+    <div class="mb-8">
+        <p class="text-lg text-gray-700 leading-relaxed">
+            Technical knowledge gets you in the door, but **soft skills** like collaboration, time management, and problem-solving are what truly define success. This quick, AI-powered assessment will help you identify your current strengths and pinpoint the exact areas you can develop to thrive in college and the modern workplace.
+        </p>
+    </div>
+
+    <!-- Motivational Message - New Quote -->
+    <div class="mb-10 p-4 border-l-4 border-secondary bg-gray-100 rounded-lg">
+        <blockquote class="text-lg italic text-gray-700">
+            "The future belongs to those who master collaboration, communication, and adaptability."
+        </blockquote>
+    </div>
+
+    <!-- Start Button -->
+    <a href="/assessment" class="inline-block">
+        <button class="py-4 px-10 text-xl text-white font-bold rounded-xl bg-secondary hover:bg-emerald-600 transition-all duration-300 shadow-xl transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-secondary focus:ring-opacity-50">
+            Start My Self-Assessment Now!
+        </button>
+    </a>
+
+    <!-- Footer Tagline -->
+    <p class="text-sm text-gray-500 mt-8">Powered by Gemini AI Feedback</p>
+</div>
+
+</body>
+</html>
